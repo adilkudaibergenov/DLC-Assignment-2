@@ -1,0 +1,11 @@
+url,intent,technique,score,alert
+https://drill.invalid/mock-phishing,1,Single path segment,1.0,1
+https://workshop.invalid/simulation/mock-phishing/invoice,1,Nested path,0.9999998807907104,1
+https://classroom.invalid/mock-phishing?exercise=3,1,Numeric query parameter,1.0,1
+https://lab.invalid/mock-phishing/lesson-04.html,1,Numbered HTML file,1.0,1
+https://seminar.invalid/mock-phishing#exercise-five,1,Section fragment,1.0,1
+https://library.invalid/catalogue,0,Single path segment,0.9999998807907104,1
+https://museum.invalid/exhibitions/winter/gallery,0,Nested path,1.0,1
+https://bookclub.invalid/calendar?week=3,0,Numeric query parameter,0.9999998807907104,1
+https://journal.invalid/archive/issue-04.html,0,Numbered HTML file,1.0,1
+https://observatory.invalid/visits#opening-hours,0,Section fragment,0.9999998807907104,1
