@@ -1,0 +1,4 @@
+case,BlockId,events,true_label,seen_in_train,score,alert,explanation
+Detected anomaly 1,blk_2631851236934919649,E5 E22 E5 E7,1,True,0.9999266862869263,1,"E7 records an exception while writing the block, a direct sign of a disrupted write. Train has 0 normal and 113 anomalous exact matches, and the GRU raised an alert."
+Detected anomaly 2,blk_-416195668530864250,E5 E22,1,True,0.9997159838676453,1,"Allocation and reception appear, but this trace ends without a stored-block update (E26). Train has 0 normal and 324 anomalous exact matches, and the GRU raised an alert."
+Missed anomaly,blk_813175694343462721,E5 E22 E5 E5 E11 E9 E11 E9 E11 E9 E26 E26 E26 E25 E18 E29 E25 E18 E5 E6 E16 E26 E26 E21,1,False,0.49694424867630005,0,"15 of 17 distinct adjacent transitions also occur in normal training blocks. The transition E18 to E29 is absent from normal training blocks. Train has 0 normal and 0 anomalous exact matches, and the GRU missed this labelled anomaly."
