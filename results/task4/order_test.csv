@@ -1,0 +1,2 @@
+seed,blocks,changed_sequences,changed_count_vectors,original_AP,shuffled_AP,delta_AP,decision_flips,mean_absolute_score_change
+42,22500,22433,0,0.9992833238117653,0.0428697191878364,-0.9564136046239289,17010,0.816665530204773

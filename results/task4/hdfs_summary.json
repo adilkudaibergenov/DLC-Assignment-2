@@ -1,0 +1,11 @@
+{
+  "blocks": 150000,
+  "normal": 145608,
+  "anomaly": 4392,
+  "anomaly_rate": 0.02928,
+  "median": 19.0,
+  "p95": 28.0,
+  "maximum": 298,
+  "distinct_events": 29,
+  "unique_sequences": 7988
+}
