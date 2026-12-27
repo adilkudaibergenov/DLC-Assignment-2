@@ -1,0 +1,4 @@
+C,validation_AP,iterations,selected
+0.1,0.9984566944358977,21,False
+1.0,0.9988945291317588,46,False
+10.0,0.999139792340205,51,True
