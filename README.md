@@ -1,12 +1,65 @@
-# Operation Night Shift
-**Deep Learning in Cybersecurity · Assignment 2 · CS-2403**  
-Adil Kudaibergenov and Sanzhar Almasov
+![Operation Night Shift — Phishing URLs and HDFS log anomalies](night-shift.svg)
 
-A character CNN scores URL strings. A GRU scores ordered sequences of HDFS events. In both tasks, 1 denotes the positive class. The models use independent thresholds selected by maximum validation F1.
+**Deep Learning in Cybersecurity** · Assignment 2 · CS-2403  
+[Adil Kudaibergenov](https://github.com/adilkudaibergenov) and [Sanzhar Almasov](https://github.com/san612m) · Astana IT University
 
-## Run the saved detectors
+We tested whether two neural networks could catch more incidents without raising more false alarms. A character CNN screened **34,963 URLs** for phishing. A GRU checked event sequences from **22,500 HDFS blocks** for anomalies. We compared each model with logistic regression.
 
-Use Python 3.11 in a clean environment. The command-line script needs only PyTorch and the standard library. For the full workflow, install the versions in `requirements.txt` in a virtual environment. The original Colab versions appear in the exported model configurations. The local requirements describe the tested CPU environment.
+[Notebooks](#notebooks) · [Test results](#test-results) · [Run the detectors](#run-the-detectors) · [Reproduce the study](#reproduce-the-study) · [CISO brief](results/task5/ciso_brief.txt)
+
+## Notebooks
+
+Open a notebook to inspect the executed cells or follow an evidence link to the saved results.
+
+| Task | Notebook | Evidence |
+|:---|:---|:---|
+| 01 | [URL data and TF-IDF baseline](notebooks/01_urls_baseline.ipynb) | [Domain overlap](results/task1/overlap.csv) · [Format check](results/task1/url_format_check.csv) |
+| 02 | [Character CNN](notebooks/02_char_cnn.ipynb) | [Learning curves](results/task2/cnn_learning.png) · [Confusion matrix](results/task2/cnn_confusion.png) |
+| 03 | [Red team and error analysis](notebooks/03_redteam.ipynb) | [Scored examples](results/task3/redteam_scored.csv) · [Error counts](results/task3/task3_summary.json) |
+| 04 | [HDFS sequences and GRU](notebooks/04_hdfs_rnn.ipynb) | [Order test](results/task4/order_test.csv) · [Three cases](results/task4/hdfs_cases.csv) |
+| 05 | [Detector handover](notebooks/05_handover.ipynb) | [Forecast](results/task5/forecast.csv) · [Prediction checks](results/task5/handover_checks.csv) |
+
+## Test results
+
+The CNN caught **eight more phishing URLs** than the TF-IDF baseline with the same five false alarms. The GRU caught **three more anomalies** than the count baseline. Both log detectors sent 673 blocks for review.
+
+| Detector | AP | F1 | Misses | False alarms |
+|:---|---:|---:|---:|---:|
+| TF-IDF + LR | 0.99946 | 0.99801 | 54 | 5 |
+| [Character CNN](results/task2/url_test.csv) | 0.99926 | 0.99828 | 46 | 5 |
+| Event counts + LR | 0.98594 | 0.98348 | 4 | 18 |
+| [GRU](results/task4/hdfs_test.csv) | 0.99928 | 0.98799 | 1 | 15 |
+
+Average precision (AP) measures ranking across thresholds. F1 and the error counts use each model’s own threshold, selected by maximum validation F1. The split seed was 42. URLs were grouped by domain and HDFS traces by block ID.
+
+**Where the detectors struggled**
+
+- **Unfamiliar links.** The CNN flagged all ten fictional examples, including all five legitimate ones. It missed none of the five phishing scenarios. On this small sample, simply flagging every row produced identical decisions.
+- **New log sequences.** Only 858 test blocks had sequences absent from training. They accounted for 12 of the GRU’s 15 false alarms and its only miss.
+- **Event order.** Shuffling events within each block left all count vectors unchanged. GRU average precision fell from 0.99928 to 0.04287.
+
+<details>
+<summary><strong>View the learning curves for both models</strong></summary>
+
+### Character CNN
+
+The best validation checkpoint was epoch 4. Training continued for two more epochs.
+
+![CNN training loss and validation average precision](results/task2/cnn_learning.png)
+
+### HDFS GRU
+
+The best validation checkpoint was epoch 9 of 10.
+
+![GRU training loss and validation average precision](results/task4/gru_learning.png)
+
+</details>
+
+## Run the detectors
+
+**The Moodle submission includes the trained models and sample inputs.** A public clone contains the code, notebooks and selected results. To run a fresh clone, first [rebuild the model files](#reproduce-the-study).
+
+From the extracted project root, use a clean Python 3.11 environment. [The prediction script](predict.py) needs PyTorch and the standard library. The [pinned dependencies](requirements.txt) cover the full local workflow.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -15,33 +68,45 @@ python predict.py examples/hdfs_20.csv hdfs_predictions.csv
 python -m unittest -v test_cli
 ```
 
-Run these commands from the extracted project folder, where `predict.py` sits beside `models/`. The private handover package already contains the checkpoints and sample inputs. A public checkout omits private weights and HDFS samples. Reproduce them with the notebook steps below or use the private submission.
+The saved run reproduced **30 of 30 decisions** across the two input files. [Four automated tests](test_cli.py) cover event parsing, URL batches, empty files with a header and invalid inputs.
 
-| Input | Expected content | Saved model |
-|---|---|---|
-| `url` | Raw text, one URL per row | `models/cnn.pt` and `models/cnn_config.json` |
-| `events` | Space-separated IDs such as `E5 E22 E5` | `models/gru.pt` and `models/gru_config.json` |
+| UTF-8 CSV column | Model | Positive class | Validation cutoff |
+|:---|:---|:---|---:|
+| `url` | Character CNN | Phishing | 0.25954 |
+| `events` | GRU | Anomalous block | 0.90006 |
 
-Provide a UTF-8 CSV with one of the two headers. Quote any field containing commas, including a bracketed event list. Extra columns and row order are preserved. The script adds `score` and `alert`. An alert fires at or above the saved threshold. The output replaces an existing destination CSV after a successful run. Choose a different filename from the input. The optional `--models` flag selects a different checkpoint directory.
+Use exactly one input column from the table. Keep other metadata columns as needed. The script preserves row order and adds `score` and `alert`. An alert fires when the score reaches the full-precision cutoff stored in the model configuration.
 
-For the live defence, substitute each instructor input path and a new output filename in the commands above. Check the row and alert totals printed by the script. Keep case files and case predictions private. Use URL text offline only. Never resolve, visit or register domains from these inputs.
+<details>
+<summary><strong>Input format and live demonstration</strong></summary>
 
-## Notebook order and data placement
+- Enter one URL string per row or an ordered sequence of space-separated event IDs such as `E5 E22 E5`. Quote any CSV field containing commas.
+- Replace the example input paths with the instructor’s files and choose new output names. A successful run replaces an existing destination file. The input and output paths must differ.
+- Check the row count and number of alerts printed by the script. Use `--models` to select a different checkpoint directory.
+- Keep instructor files and their predictions private. Handle URLs as offline text only. Never visit, resolve or register them.
 
-Use a separate kernel per notebook. The executed copies preserve the original experiment. For reproduction, use a fresh working folder, keep seeds fixed and let each training notebook finish once. The private Task 5 kit supports standalone inference and includes notebook 05. The full project adds notebooks 01–04.
+</details>
 
-1. **01_urls_baseline.ipynb** — Download [PhiUSIIL from UCI](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset) and place `PhiUSIIL_Phishing_URL_Dataset.csv` in `data/`. This step writes `task1_artifacts.zip` at the project root. Retain the original split indices. The source labels are inverted once for phishing detection.
-2. **02_char_cnn.ipynb** — Use the same CSV and Task 1 ZIP. In Colab upload a single `task2_inputs.zip` containing those two files at its root. The notebook selects the CNN checkpoint on validation and writes `task2_artifacts.zip`. The final comparison uses the sealed test split.
-3. **03_redteam.ipynb** — Use `task2_artifacts.zip` and `results/task3/redteam_urls.csv`. The committed CSV is a synthetic practice set drafted with Codex. Its five false alarms and zero misses do not establish successful evasions or fulfil the separate student-authored requirement. Keep the input and scored rows from `task3_artifacts.zip` together in `results/task3/`.
-4. **04_hdfs_rnn.ipynb** — Obtain [HDFS_v1.zip from Loghub](https://zenodo.org/records/8196385) and place the intact ZIP in `data/`. This notebook reads the three preprocessed tables and produces `task4_artifacts.zip`. Reuse its 20 sampled blocks in the original order.
-5. **05_handover.ipynb** — Run from the project folder or `notebooks/` after preparing the files below. In a fresh Colab session upload the matching private `task5_inputs.zip`. The notebook calls the script twice, compares results to the reference scores and exports `task5_artifacts.zip`.
+## Reproduce the study
 
-### Files for local handover
+Use a fresh working directory and a separate kernel for each notebook. Keep checkpoints, configuration files and split indices from the same run together. The original Colab package versions appear in the [CNN configuration](results/task2/cnn_config.json) and [GRU configuration](results/task4/gru_config.json).
 
-Copy the following members from the archives without renaming them. Keep each run's model and metadata together.
+| Dataset | Local path | First used |
+|:---|:---|:---|
+| [PhiUSIIL · UCI](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset) | `data/PhiUSIIL_Phishing_URL_Dataset.csv` | Task 1 |
+| [HDFS v1 · Loghub](https://zenodo.org/records/8196385) | `data/HDFS_v1.zip` | Task 4 |
+
+<details>
+<summary><strong>Notebook order, Colab inputs and local file placement</strong></summary>
+
+1. Run **01** on the URL CSV. The notebook inverts the source labels so phishing is 1. Keep `task1_artifacts.zip` in the project root.
+2. Run **02** with the same CSV and the Task 1 archive. In Colab, place both files at the root of `task2_inputs.zip` and upload that archive. Save `task2_artifacts.zip`.
+3. Run **03** with `task2_artifacts.zip` and [the synthetic input CSV](results/task3/redteam_urls.csv). The notebook exports `task3_artifacts.zip`. Section 5.1 checks the decisions against an always-alert rule.
+4. Run **04** with the intact HDFS archive. The notebook reads three preprocessed tables and exports `task4_artifacts.zip`. Keep the twenty sampled blocks in their original order.
+5. For **05**, copy the files below from the corresponding archives and run locally from the project root or `notebooks/`. In Colab, use the matching private `task5_inputs.zip`. The notebook checks both prediction files and exports `task5_artifacts.zip`.
 
 | Archive | Destination | Files |
-|---|---|---|
+|:---|:---|:---|
 | Task 1 | `models/` | `url_baseline.joblib`, `url_baseline.json` |
 | Task 2 | `models/` | `cnn.pt`, `cnn_config.json` |
 | Task 2 | `results/task2/` | `url_test.csv` |
@@ -50,10 +115,15 @@ Copy the following members from the archives without renaming them. Keep each ru
 | Task 4 | `results/task4/` | `hdfs_test.csv` |
 | Task 4 | `examples/` | `hdfs_20.csv`, `hdfs_20_reference.csv` |
 
-The URL baseline stores its fitted vectorizer and classifier. The count baseline uses the vocabulary and count threshold in `gru_config.json`. The handover script loads only neural weights. The five handover outputs belong under `results/task5/`. Never load an untrusted joblib file.
+The URL baseline contains its fitted vectorizer. The count baseline uses the vocabulary and cutoff in `gru_config.json`. The prediction script loads only the neural models. Keep datasets and private packages out of the public repository.
 
-## Reading the results
+</details>
 
-The URL test split separates domains. New HDFS block IDs can still repeat event sequences, so the notebook reports both overall and unseen-sequence results. The 10 practice strings and 20 random blocks check prediction consistency. They do not estimate field performance. See notebook 05 for the conditional forecasts and the CISO brief.
+## Team
 
-Codex assisted with code, explanation, practice inputs and verification. Appendix B should document actual student contributions, commit hashes and AI use. Exclude original datasets, instructor cases and private handover packages from the public repository.
+| Contributor | Work | Pull requests |
+|:---|:---|:---|
+| [Adil Kudaibergenov](https://github.com/adilkudaibergenov) | URL experiments, error analysis, prediction script and forecasts | [#1](https://github.com/adilkudaibergenov/DLC-Assignment-2/pull/1) · [#3](https://github.com/adilkudaibergenov/DLC-Assignment-2/pull/3) · [#5](https://github.com/adilkudaibergenov/DLC-Assignment-2/pull/5) |
+| [Sanzhar Almasov](https://github.com/san612m) | HDFS experiments, CLI tests, dependencies and run instructions | [#2](https://github.com/adilkudaibergenov/DLC-Assignment-2/pull/2) · [#4](https://github.com/adilkudaibergenov/DLC-Assignment-2/pull/4) |
+
+OpenAI Codex assisted with code, synthetic examples, analysis, verification and documentation. Appendix B of the submitted report lists individual commits and describes AI use.
