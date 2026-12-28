@@ -9,15 +9,15 @@ We tested whether two neural networks could catch more incidents without raising
 
 ## Notebooks
 
-Open a notebook to inspect the executed cells or follow an evidence link to the saved results.
+Select a notebook title to view its saved outputs on GitHub, or choose **Open in Colab** to work with it in Google Colab. You can review the results without rerunning the cells.
 
-| Task | Notebook | Evidence |
-|:---|:---|:---|
-| 01 | [URL data and TF-IDF baseline](notebooks/01_urls_baseline.ipynb) | [Domain overlap](results/task1/overlap.csv) · [Format check](results/task1/url_format_check.csv) |
-| 02 | [Character CNN](notebooks/02_char_cnn.ipynb) | [Learning curves](results/task2/cnn_learning.png) · [Confusion matrix](results/task2/cnn_confusion.png) |
-| 03 | [Red team and error analysis](notebooks/03_redteam.ipynb) | [Scored examples](results/task3/redteam_scored.csv) · [Error counts](results/task3/task3_summary.json) |
-| 04 | [HDFS sequences and GRU](notebooks/04_hdfs_rnn.ipynb) | [Order test](results/task4/order_test.csv) · [Three cases](results/task4/hdfs_cases.csv) |
-| 05 | [Detector handover](notebooks/05_handover.ipynb) | [Forecast](results/task5/forecast.csv) · [Prediction checks](results/task5/handover_checks.csv) |
+| Task | Notebook | Colab | Evidence |
+|:---|:---|:---|:---|
+| 01 | [URL data and TF-IDF baseline](notebooks/01_urls_baseline.ipynb) | [Open in Colab](https://colab.research.google.com/github/adilkudaibergenov/DLC-Assignment-2/blob/main/notebooks/01_urls_baseline.ipynb) | [Domain overlap](results/task1/overlap.csv) · [Format check](results/task1/url_format_check.csv) |
+| 02 | [Character CNN](notebooks/02_char_cnn.ipynb) | [Open in Colab](https://colab.research.google.com/github/adilkudaibergenov/DLC-Assignment-2/blob/main/notebooks/02_char_cnn.ipynb) | [Learning curves](results/task2/cnn_learning.png) · [Confusion matrix](results/task2/cnn_confusion.png) |
+| 03 | [Red team and error analysis](notebooks/03_redteam.ipynb) | [Open in Colab](https://colab.research.google.com/github/adilkudaibergenov/DLC-Assignment-2/blob/main/notebooks/03_redteam.ipynb) | [Scored examples](results/task3/redteam_scored.csv) · [Error counts](results/task3/task3_summary.json) |
+| 04 | [HDFS sequences and GRU](notebooks/04_hdfs_rnn.ipynb) | [Open in Colab](https://colab.research.google.com/github/adilkudaibergenov/DLC-Assignment-2/blob/main/notebooks/04_hdfs_rnn.ipynb) | [Order test](results/task4/order_test.csv) · [Three cases](results/task4/hdfs_cases.csv) |
+| 05 | [Detector handover](notebooks/05_handover.ipynb) | [Open in Colab](https://colab.research.google.com/github/adilkudaibergenov/DLC-Assignment-2/blob/main/notebooks/05_handover.ipynb) | [Forecast](results/task5/forecast.csv) · [Prediction checks](results/task5/handover_checks.csv) |
 
 ## Test results
 
